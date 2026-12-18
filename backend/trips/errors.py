@@ -33,7 +33,11 @@ def exception_handler(exc, context):
 
     response = drf_exception_handler(exc, context)
     if response is None:
-        return None
+        # Anything unexpected, such as an outside service sending a reply we cannot read.
+        # The details go to the log only, never to the visitor.
+        logger.exception("Unexpected error", exc_info=exc)
+        error = {"code": "server_error", "message": "Something went wrong. Try again."}
+        return Response({"error": error}, status=500)
     if isinstance(exc, ValidationError) and isinstance(exc.detail, dict):
         error = {
             "code": "invalid_input",

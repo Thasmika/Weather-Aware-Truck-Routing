@@ -25,6 +25,24 @@ export function tripsToDrop(trips: Pick<SavedTrip, 'id' | 'savedAt'>[]): string[
     .map((t) => t.id)
 }
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+
+/** Leaves out records that are damaged or from an older version of the app. */
+export function usableTrips(records: unknown[]): SavedTrip[] {
+  return records.filter(
+    (r): r is SavedTrip =>
+      isObject(r) &&
+      typeof r.id === 'string' &&
+      typeof r.savedAt === 'number' &&
+      isObject(r.trip) &&
+      isObject(r.trip.origin) &&
+      isObject(r.trip.destination) &&
+      isObject(r.plan) &&
+      Array.isArray(r.plan.routes),
+  )
+}
+
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DATABASE, 1)
@@ -55,8 +73,8 @@ async function run<T>(
 
 /** Newest first. */
 export async function listTrips(): Promise<SavedTrip[]> {
-  const trips = (await run<SavedTrip[]>('readonly', (store) => store.getAll())) ?? []
-  return trips.sort((a, b) => b.savedAt - a.savedAt)
+  const records = (await run<unknown[]>('readonly', (store) => store.getAll())) ?? []
+  return usableTrips(records).sort((a, b) => b.savedAt - a.savedAt)
 }
 
 export async function saveTrip(trip: PlanRequest, plan: Plan): Promise<SavedTrip> {

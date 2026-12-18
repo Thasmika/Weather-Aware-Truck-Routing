@@ -152,3 +152,33 @@ def test_times_skipped_or_repeated_by_clock_changes_are_refused(text):
     with pytest.raises(ValidationError):
         parse_departure(text, "America/Chicago")
     parse_departure(text, "America/Phoenix")  # Arizona does not change its clocks.
+
+
+def test_the_rate_limit_cannot_be_dodged_by_faking_the_forwarded_address():
+    """Behind a proxy such as Vercel's, the last address is the real one; earlier ones are typed by the visitor."""
+    client = APIClient()
+    statuses = [
+        client.get(
+            "/api/places",
+            {"q": "x"},  # Too short to search, so no outside service is called.
+            HTTP_X_FORWARDED_FOR=f"10.0.0.{i % 250}, 203.0.113.9",
+        ).status_code
+        for i in range(121)
+    ]
+    assert statuses[:120] == [200] * 120
+    assert statuses[120] == 429
+
+
+def test_a_garbled_reply_from_an_outside_service_gives_a_clear_json_error(monkeypatch):
+    """A service may answer with an HTML error page; the visitor still gets our error shape."""
+    import httpx
+
+    from trips.providers import http
+
+    garbled = httpx.MockTransport(lambda request: httpx.Response(200, text="<html>oops</html>"))
+    monkeypatch.setattr(http, "client", httpx.Client(transport=garbled))
+    client = APIClient(raise_request_exception=False)
+    response = client.get("/api/places", {"q": "Dallas"})
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "server_error"
+    assert "oops" not in response.content.decode()

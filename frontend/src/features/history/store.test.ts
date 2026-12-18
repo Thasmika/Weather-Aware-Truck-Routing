@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { MAX_TRIPS, tripsToDrop } from './store'
+import { MAX_TRIPS, tripsToDrop, usableTrips } from './store'
 
 const saved = (id: string, savedAt: number) => ({ id, savedAt })
 
@@ -14,4 +14,15 @@ it('drops nothing while under the limit', () => {
 
 it('keeps 20 trips', () => {
   expect(MAX_TRIPS).toBe(20)
+})
+
+it('skips damaged or old records instead of failing', () => {
+  const good = {
+    id: 'a',
+    savedAt: 1,
+    trip: { origin: {}, destination: {} },
+    plan: { routes: [] },
+  }
+  const records = [good, { id: 'b', savedAt: 2, trip: 'x', plan: 5 }, null, { id: 'c' }]
+  expect(usableTrips(records)).toEqual([good])
 })

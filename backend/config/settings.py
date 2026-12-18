@@ -48,6 +48,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.ScopedRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {"places": "120/min", "plan": "15/min"},
+    # Vercel's proxy sets the last X-Forwarded-For address; earlier ones are typed by the
+    # visitor. Trusting only that one stops the rate limit being dodged with made-up addresses.
+    "NUM_PROXIES": int(os.getenv("TRUSTED_PROXIES", "1")),
     "EXCEPTION_HANDLER": "trips.errors.exception_handler",
 }
 

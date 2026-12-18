@@ -3,6 +3,7 @@ import type { PlannedTrip } from './api/types'
 import { usePath } from './lib/PageLink'
 import { saveTrip } from './features/history/store'
 import HomePage from './pages/HomePage'
+import NotFoundPage from './pages/NotFoundPage'
 
 const loadPlanPage = () => import('./pages/PlanPage')
 const PlanPage = lazy(loadPlanPage)
@@ -11,7 +12,9 @@ const HistoryPage = lazy(() => import('./pages/HistoryPage'))
 const TITLES: Record<string, string> = {
   '/plan': 'Plan a trip | Weather-Aware Truck Routing',
   '/history': 'History | Weather-Aware Truck Routing',
+  '': 'Weather-Aware Truck Routing',
 }
+const NOT_FOUND_TITLE = 'Page not found | Weather-Aware Truck Routing'
 
 /** Keeps each trip the visitor plans in History. Examples from the home page are not kept. */
 function remember(planned: PlannedTrip) {
@@ -28,7 +31,7 @@ export default function App() {
   const [planned, setPlanned] = useState<PlannedTrip | null>(null)
 
   useEffect(() => {
-    document.title = TITLES[path] ?? 'Weather-Aware Truck Routing'
+    document.title = TITLES[path] ?? NOT_FOUND_TITLE
     // Fetch the planner while the visitor reads, so the button responds at once.
     if (!planning) void loadPlanPage()
   }, [path, planning])
@@ -40,7 +43,8 @@ export default function App() {
       </Suspense>
     )
   }
-  if (!planning) return <HomePage planned={planned} />
+  if (path === '') return <HomePage planned={planned} />
+  if (!planning) return <NotFoundPage />
   return (
     <Suspense fallback={<div className="h-full bg-wash" />}>
       <PlanPage
