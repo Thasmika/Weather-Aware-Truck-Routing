@@ -1,0 +1,7 @@
+Django>=5.2,<5.3
+django-cors-headers>=4,<5
+djangorestframework>=3.16,<4
+httpx>=0.28,<1
+python-dotenv>=1,<2
+tzdata
+tzfpy>=1,<3
