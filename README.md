@@ -95,4 +95,4 @@ Create two projects from this repository.
 
 ## Credits
 
-Weather by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Map by [OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap. Address search by [Photon](https://photon.komoot.io/).
+Weather by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Map by [OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap. Address search by [Photon](https://photon.komoot.io/). Terrain on the home page from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen and its sources).

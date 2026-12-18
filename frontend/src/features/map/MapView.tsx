@@ -18,7 +18,13 @@ import { positionAt } from '../../lib/line'
 import type { HeatLayer } from '../heatmap/field'
 import { HeatmapCanvas } from '../heatmap/HeatmapCanvas'
 import { checkpointPopup } from './checkpointPopup'
-import { addRouteLayers, checkpointFeatures, collection, routeFeatures } from './routeLayers'
+import {
+  addRouteLayers,
+  checkpointFeatures,
+  collection,
+  drawnRouteFeatures,
+  routeFeatures,
+} from './routeLayers'
 
 setWorkerUrl(workerUrl)
 
@@ -26,6 +32,9 @@ const STYLE = 'https://tiles.openfreemap.org/styles/positron'
 const US_BOUNDS: [number, number, number, number] = [-125, 24.5, -66.5, 49.5]
 const HEAT = 'heatmap'
 const GLIDE_MS = 260
+const DRAW_IN_MS = 800
+const CHECKPOINT_FADE_MS = 350
+const easeOut = (t: number) => 1 - (1 - t) ** 3
 
 interface Props {
   plan: Plan | null
@@ -105,7 +114,24 @@ export default function MapView(props: Props) {
   // A new plan: route lines, heatmap, trucks and camera.
   useEffect(() => {
     if (!map || !plan) return
-    map.getSource<GeoJSONSource>('routes')!.setData(collection(plan.routes.flatMap(routeFeatures)))
+    // Routes draw in while the camera glides to them, then settle on the full data.
+    const routeSource = map.getSource<GeoJSONSource>('routes')!
+    const drawStarted = performance.now()
+    const drawStill = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let drawFrame = 0
+    const drawIn = (now: number) => {
+      const progress = drawStill ? 1 : Math.min(1, (now - drawStarted) / DRAW_IN_MS)
+      if (progress >= 1) {
+        routeSource.setData(collection(plan.routes.flatMap(routeFeatures)))
+        return
+      }
+      const part = easeOut(progress)
+      routeSource.setData(
+        collection(plan.routes.flatMap((r) => drawnRouteFeatures(r, r.distance_miles * part))),
+      )
+      drawFrame = requestAnimationFrame(drawIn)
+    }
+    drawIn(drawStarted)
 
     const canvas = new HeatmapCanvas(plan.heatmap, plan.rules, plan.routes)
     heat.current = canvas
@@ -143,6 +169,7 @@ export default function MapView(props: Props) {
     map.fitBounds(bounds, { padding: 56, duration: 700 })
 
     return () => {
+      cancelAnimationFrame(drawFrame)
       heat.current = null
       for (const { marker } of trucks.current) marker.remove()
       trucks.current = []
@@ -159,6 +186,21 @@ export default function MapView(props: Props) {
       map.setFilter(id, ['==', ['get', 'route'], selected.id])
     }
     map.getSource<GeoJSONSource>('checkpoints')!.setData(collection(checkpointFeatures(selected)))
+    // Checkpoints fade in: hidden at once, drawn hidden for a frame, then faded up.
+    const setCheckpointOpacity = (opacity: number, duration: number) => {
+      for (const property of ['circle-opacity', 'circle-stroke-opacity'] as const) {
+        map.setPaintProperty('checkpoints', `${property}-transition`, { duration, delay: 0 })
+        map.setPaintProperty('checkpoints', property, opacity)
+      }
+    }
+    const fadeStill = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let fadeFrame = 0
+    if (!fadeStill) {
+      setCheckpointOpacity(0, 0)
+      fadeFrame = requestAnimationFrame(() => {
+        fadeFrame = requestAnimationFrame(() => setCheckpointOpacity(1, CHECKPOINT_FADE_MS))
+      })
+    }
 
     for (const { marker, route } of trucks.current) {
       marker.getElement().style.zIndex = route.id === selected.id ? '2' : '1'
@@ -183,6 +225,8 @@ export default function MapView(props: Props) {
       return marker.setLngLat(positionAt(route.line, route.line.miles, mile)).addTo(map)
     })
     return () => {
+      cancelAnimationFrame(fadeFrame)
+      if (map.style && fadeFrame) setCheckpointOpacity(1, 0) // Never leave them hidden.
       for (const marker of labels) marker.remove()
     }
   }, [map, plan, selected])

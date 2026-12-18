@@ -23,9 +23,21 @@ export function PageLink({ to, ...props }: { to: string } & React.ComponentProps
         // Leave "open in new tab" and similar to the browser.
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
         event.preventDefault()
+        const url = new URL(to, window.location.href)
+        const samePage = url.pathname === window.location.pathname
         window.history.pushState(null, '', to)
-        window.dispatchEvent(new Event(CHANGED))
-        window.scrollTo({ top: 0 })
+        if (!samePage) window.dispatchEvent(new Event(CHANGED))
+        if (!url.hash) {
+          window.scrollTo({ top: 0, behavior: 'instant' })
+          return
+        }
+        // A section of a page: scroll to it once the page has drawn.
+        const smooth = samePage && !matchMedia('(prefers-reduced-motion: reduce)').matches
+        requestAnimationFrame(() =>
+          document
+            .getElementById(url.hash.slice(1))
+            ?.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant' }),
+        )
       }}
       {...props}
     />

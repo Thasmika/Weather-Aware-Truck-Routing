@@ -18,6 +18,20 @@ export function routeFeatures(route: RouteOption): Feature[] {
   }))
 }
 
+/** Like routeFeatures, but only the first `upToMile` miles, for drawing a route in. */
+export function drawnRouteFeatures(route: RouteOption, upToMile: number): Feature[] {
+  return riskStretches(route.checkpoints)
+    .filter((s) => s.from < upToMile)
+    .map((s) => ({
+      type: 'Feature',
+      properties: { route: route.id, level: s.level },
+      geometry: {
+        type: 'LineString',
+        coordinates: sliceLine(route.line, s.from, Math.min(s.to, upToMile)),
+      },
+    }))
+}
+
 export function checkpointFeatures(route: RouteOption): Feature[] {
   return route.checkpoints.map((c, index) => ({
     type: 'Feature',

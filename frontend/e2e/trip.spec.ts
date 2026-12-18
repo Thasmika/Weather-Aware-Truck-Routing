@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 
 /** A real response for Denver to Salt Lake City, saved on a windy day in Wyoming. */
-const plan = JSON.parse(readFileSync(new URL('./fixtures/plan.json', import.meta.url), 'utf8'))
+const plan = JSON.parse(readFileSync(new URL('../src/assets/example-plan.json', import.meta.url), 'utf8'))
 const best = plan.routes[0]
 
 async function openApp(page: Page) {
