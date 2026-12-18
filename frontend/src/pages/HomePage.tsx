@@ -56,8 +56,8 @@ export default function HomePage({ planned }: { planned: PlannedTrip | null }) {
     <>
       <NavBar sticky />
       <main className="pt-14">
-        <section className="@container overflow-hidden bg-brand text-white lg:grid lg:min-h-[calc(86svh-3.5rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch">
-          <div className="flex flex-col justify-center px-5 py-12 sm:px-10 lg:py-16 lg:pr-12 lg:pl-[max(2.5rem,calc((100cqw-80rem)/2+2.5rem))]">
+        <section className="overflow-hidden bg-brand text-white lg:grid lg:min-h-[calc(86svh-3.5rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch">
+          <div className="flex flex-col justify-center px-5 py-12 sm:px-10 lg:py-16 lg:pr-12 lg:pl-10">
             <p className="enter inline-flex items-center gap-2.5 self-start rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-sm font-semibold sm:px-4 sm:text-base">
               <span className="live-dot size-2.5 rounded-full bg-low" aria-hidden />
               Welcome to Weather-Aware Truck Routing
@@ -107,7 +107,7 @@ export default function HomePage({ planned }: { planned: PlannedTrip | null }) {
         </section>
 
         <nav aria-labelledby="steps" className="border-b border-line bg-wash">
-          <div className="mx-auto max-w-[80rem] px-5 py-10 sm:px-10 lg:py-14">
+          <div className="px-5 py-10 sm:px-10 lg:py-14">
             <h2 id="steps" className="mb-5 scroll-mt-24 text-3xl font-extrabold tracking-tight">
               Plan a trip in four steps
             </h2>
@@ -142,7 +142,7 @@ export default function HomePage({ planned }: { planned: PlannedTrip | null }) {
         <section
           id="how-it-works"
           ref={reveal}
-          className="reveal scroll-mt-14 mx-auto max-w-[80rem] px-5 py-14 sm:px-10 lg:py-20"
+          className="reveal scroll-mt-14 px-5 py-14 sm:px-10 lg:py-20"
         >
           <h2 className="text-3xl font-extrabold tracking-tight text-balance">
             How it picks the safest route

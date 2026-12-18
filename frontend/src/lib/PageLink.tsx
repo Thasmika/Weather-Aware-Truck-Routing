@@ -15,13 +15,14 @@ function subscribe(update: () => void) {
 export const usePath = () => useSyncExternalStore(subscribe, () => window.location.pathname)
 
 /** A normal link that changes page without reloading the app. */
-export function PageLink({ to, ...props }: { to: string } & React.ComponentProps<'a'>) {
+export function PageLink({ to, onClick, ...props }: { to: string } & React.ComponentProps<'a'>) {
   return (
     <a
       href={to}
       onClick={(event) => {
         // Leave "open in new tab" and similar to the browser.
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        onClick?.(event)
         event.preventDefault()
         const url = new URL(to, window.location.href)
         const samePage = url.pathname === window.location.pathname

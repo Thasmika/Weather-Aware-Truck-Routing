@@ -1,4 +1,4 @@
-import { ArrowRight, Truck } from 'lucide-react'
+import { ArrowRight, History, Truck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { PageLink, usePath } from '../../lib/PageLink'
 
@@ -20,21 +20,22 @@ function useScrolled() {
 
 /**
  * The bar at the top of every page. `sticky` pins it to the window; the page then needs `pt-14`.
- * `wide` spans the whole window, to line up with a full-width layout such as the planner.
+ * `wide` uses the planner's tighter side padding, to line up with its side panel.
  */
 export function NavBar({ sticky = false, wide = false }: { sticky?: boolean; wide?: boolean }) {
-  const home = usePath().replace(/\/$/, '') === ''
+  const path = usePath().replace(/\/$/, '')
+  const home = path === ''
   const scrolled = useScrolled()
 
   return (
     <header
-      className={`z-30 bg-brand text-white transition-shadow duration-300 ${
+      className={`z-30 border-b border-white/10 bg-brand-deep text-white transition-shadow duration-300 ${
         sticky ? 'fixed inset-x-0 top-0' : ''
-      } ${sticky && scrolled ? 'shadow-[0_6px_20px_rgb(6_63_76/0.35)]' : ''}`}
+      } ${sticky && scrolled ? 'shadow-[0_6px_20px_rgb(3_42_51/0.4)]' : ''}`}
     >
       <nav
         aria-label="Main"
-        className={`mx-auto flex h-14 items-center gap-6 px-5 ${wide ? '' : 'max-w-[80rem] sm:px-10'}`}
+        className={`flex h-14 items-center gap-6 px-5 ${wide ? '' : 'sm:px-10'}`}
       >
         <PageLink
           to="/"
@@ -42,7 +43,7 @@ export function NavBar({ sticky = false, wide = false }: { sticky?: boolean; wid
           aria-current={home ? 'page' : undefined}
           className="group mr-auto flex items-center gap-2.5 font-extrabold tracking-tight focus-visible:outline-white"
         >
-          <span className="grid size-8 place-items-center rounded-md bg-white text-brand transition-transform duration-300 group-hover:-rotate-6">
+          <span className="logo-pop grid size-8 place-items-center rounded-md bg-white text-brand">
             <Truck size={18} strokeWidth={2.5} aria-hidden />
           </span>
           {/* The full name is the link's name; phones show it shorter to fit the button. */}
@@ -63,8 +64,17 @@ export function NavBar({ sticky = false, wide = false }: { sticky?: boolean; wid
         ))}
 
         <PageLink
+          to="/history"
+          aria-current={path === '/history' ? 'page' : undefined}
+          className="flex items-center gap-1.5 py-1 font-semibold text-[#d3e5e9] transition-colors hover:text-white focus-visible:outline-white aria-[current=page]:text-white"
+        >
+          <History size={18} strokeWidth={2.25} aria-hidden />
+          <span className="sr-only md:not-sr-only">History</span>
+        </PageLink>
+
+        <PageLink
           to="/plan"
-          aria-current={home ? undefined : 'page'}
+          aria-current={path === '/plan' ? 'page' : undefined}
           className="group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-white px-4 font-bold text-brand transition-colors hover:bg-[#d9ecef] focus-visible:outline-white aria-[current=page]:bg-white/15 aria-[current=page]:text-white"
         >
           Start planning

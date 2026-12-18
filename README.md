@@ -13,6 +13,7 @@ A React + Django app that compares three truck routes using the forecast for the
 - Checks wind, rain and snow every 10, 25 or 50 miles, at the truck's arrival time.
 - Applies the risk and load rules, and explains its recommendation.
 - Shows a weather heatmap along the routes, with a 0–48 hour slider.
+- Keeps the last 20 trips you planned on a History page, to open again as they were. They are saved in your browser only; nothing is stored on the server.
 
 ## Run it
 
@@ -85,6 +86,8 @@ The brief leaves these open:
 - The heatmap blends about 200 forecast points, so it is coarser on long trips. Risk levels use the forecast at each checkpoint, not the heatmap.
 
 ## Deploy to Vercel
+
+Step-by-step instructions, with checks and fixes for common problems: [hosting guide](docs/DEPLOY.md).
 
 Create two projects from this repository.
 

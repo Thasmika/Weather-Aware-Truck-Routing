@@ -12,6 +12,7 @@ import { exampleTrip, partFromAddress } from '../lib/examples'
 import { formatDateTime } from '../lib/format'
 
 const MapView = lazy(() => import('../features/map/MapView'))
+const SAVED_AT = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' } as const
 
 interface Props {
   planned: PlannedTrip | null
@@ -122,6 +123,11 @@ export default function PlanPage({ planned, onPlanned }: Props) {
             <div className="mt-3 mb-5 flex items-start justify-between gap-3">
               <p className="leading-snug">
                 {isExample && <span className="block text-sm text-muted">Example trip</span>}
+              {planned?.savedAt && (
+                <span className="block text-sm text-muted">
+                  Saved trip, planned {new Date(planned.savedAt).toLocaleString('en-US', SAVED_AT)}
+                </span>
+              )}
                 <span className="font-semibold">
                   {trip.origin.label} to {trip.destination.label}
                 </span>

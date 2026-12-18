@@ -81,4 +81,6 @@ export interface PlannedTrip {
   trip: PlanRequest
   plan: Plan
   isExample: boolean
+  /** Set when opened from History: when it was planned, in milliseconds since 1970. */
+  savedAt?: number
 }

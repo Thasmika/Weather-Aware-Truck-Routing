@@ -12,6 +12,7 @@
   --color-wash: #eef4f5;
   --color-brand: #063f4c;
   --color-brand-hover: #0a5566;
+  --color-brand-deep: #032a33;
   --color-danger: #b3202c;
 
   --color-low: #2c8c63;
@@ -217,4 +218,101 @@
 }
 .tilt.tilting .tilt-glare {
   opacity: 1;
+}
+
+/*
+ * The nav bar's logo: pops in when the page opens, then keeps going. Every 4 s it gives a
+ * small beat while the truck inside nudges forward, and a ring keeps pulsing out from it.
+ */
+@keyframes logo-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18) rotate(8deg);
+  }
+  80% {
+    transform: scale(0.94) rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes logo-beat {
+  0%,
+  80%,
+  100% {
+    transform: none;
+  }
+  86% {
+    transform: scale(1.14);
+  }
+  92% {
+    transform: scale(0.96);
+  }
+}
+@keyframes logo-drive {
+  0%,
+  80%,
+  100% {
+    transform: none;
+  }
+  85% {
+    transform: translate(2px, -2px);
+  }
+  90% {
+    transform: translate(3px, 0);
+  }
+}
+@keyframes logo-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes logo-bounce {
+  30% {
+    transform: scale(1.15) rotate(-8deg);
+  }
+  60% {
+    transform: scale(0.95) rotate(4deg);
+  }
+}
+.logo-pop {
+  position: relative;
+  animation:
+    logo-pop 700ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both,
+    logo-beat 4s ease-in-out 1.2s infinite;
+}
+.logo-pop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  pointer-events: none;
+  animation: logo-ring 2s ease-out 900ms infinite both;
+}
+.logo-pop svg {
+  animation: logo-drive 4s ease-in-out 1.2s infinite;
+}
+.group:hover .logo-pop {
+  animation: logo-bounce 500ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-pop,
+  .logo-pop::after,
+  .logo-pop svg,
+  .group:hover .logo-pop {
+    animation: none;
+  }
+  .logo-pop::after {
+    opacity: 0;
+  }
 }

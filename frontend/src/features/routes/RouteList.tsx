@@ -105,7 +105,7 @@ function RouteRow({ route, tag, selected, onSelect }: RowProps) {
 }
 
 /** The route laid out straight, start to finish, coloured by risk. */
-function RiskStrip({ route }: { route: RouteOption }) {
+export function RiskStrip({ route }: { route: RouteOption }) {
   return (
     <span aria-hidden className="mt-3 flex h-2.5 gap-px overflow-hidden rounded-sm">
       {riskStretches(route.checkpoints).map((s) => (
