@@ -93,6 +93,8 @@ Create two projects from this repository.
 | API | `backend` | `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` (API host), `FRONTEND_ORIGINS` (app address), `TOMTOM_API_KEY` |
 | App | `frontend` | `VITE_API_URL` (API address) |
 
+The API runs Django through `backend/api/index.py`, and `backend/vercel.json` sends every request there. Deploy the API first, then the app with its address, then add the app's address to the API as `FRONTEND_ORIGINS` and redeploy it.
+
 ## Credits
 
 Weather by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Map by [OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap. Address search by [Photon](https://photon.komoot.io/). Terrain on the home page from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen and its sources).
