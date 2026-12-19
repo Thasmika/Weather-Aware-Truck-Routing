@@ -155,7 +155,7 @@ def test_times_skipped_or_repeated_by_clock_changes_are_refused(text):
 
 
 def test_the_rate_limit_cannot_be_dodged_by_faking_the_forwarded_address():
-    """Behind a proxy such as Vercel's, the last address is the real one; earlier ones are typed by the visitor."""
+    """Behind a proxy such as Vercel's, only the last address is real; visitors type the others."""
     client = APIClient()
     statuses = [
         client.get(
@@ -182,3 +182,10 @@ def test_a_garbled_reply_from_an_outside_service_gives_a_clear_json_error(monkey
     assert response.status_code == 500
     assert response.json()["error"]["code"] == "server_error"
     assert "oops" not in response.content.decode()
+
+
+def test_health_check_answers_without_calling_other_services(services):
+    response = APIClient().get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    assert services.calls == []

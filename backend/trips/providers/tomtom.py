@@ -12,7 +12,9 @@ URL = "https://api.tomtom.com/routing/1/calculateRoute/{places}/json"
 METERS_PER_MILE = 1609.344
 KG_PER_LB = 0.45359237
 VIA_RADIUS_METERS = 15_000
-EXTRA_ROUTES = 4
+# Each extra alternative makes TomTom slower: 4 take about twice as long as 2. If these are
+# too alike, the planner adds quick via-point requests.
+EXTRA_ROUTES = 2
 
 
 class TomTom:

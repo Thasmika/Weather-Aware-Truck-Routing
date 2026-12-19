@@ -8,6 +8,13 @@ from .serializers import PlanRequestSerializer
 MIN_QUERY, MAX_QUERY = 3, 120
 
 
+class HealthView(APIView):
+    """Says the API is up. Calls no outside service, so it is safe to check often."""
+
+    def get(self, request):
+        return Response({"status": "ok"})
+
+
 class PlacesView(APIView):
     throttle_scope = "places"
 
