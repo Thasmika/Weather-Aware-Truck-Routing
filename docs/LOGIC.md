@@ -139,7 +139,7 @@ A route is unsafe if **any** checkpoint is No Travel, even if its miles round to
 
 - [Assumption] The corridor is everything within 25 miles of any route.
 - [Assumption] Hour 0 is the **departure time**, so the slider lines up with the trip. Each step shows the actual date and time.
-- Weather is sampled on an even grid inside the corridor. Spacing is chosen to keep it to about 200 points, so longer trips have a coarser grid.
+- Weather is sampled on an even grid inside the corridor. Spacing is chosen to keep it to at most 120 points, to stay inside the weather service limits, so longer trips have a coarser grid.
 - The backend returns 49 frames (hours 0 to 48) using `weather_at`. The forecast request must reach at least 49 hours past departure, or past arrival if later, because rain and snow use the hour ahead.
 - The browser blends **wind, rain and snow values** between grid points, then applies the thresholds. It never blends risk levels, which would invent levels that do not exist.
 - The API sends the threshold table, so the rules are written in only one place.

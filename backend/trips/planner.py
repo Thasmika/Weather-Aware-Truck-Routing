@@ -24,7 +24,8 @@ logger = logging.getLogger("trips")
 EMPTY_TRUCK_LB = 35_000
 LEGAL_GROSS_LB = 80_000
 CORRIDOR_MILES = 25
-HEATMAP_POINTS = 220
+# Weather limits count every place, so this keeps trips well inside them.
+HEATMAP_POINTS = 120
 HEATMAP_HOURS = 48
 # About 80 meters: invisible at the zoom levels used for planning.
 LINE_TOLERANCE_DEGREES = 0.0008

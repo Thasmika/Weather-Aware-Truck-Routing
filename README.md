@@ -4,7 +4,7 @@ A React + Django app that compares three truck routes using the forecast for the
 
 ![Three routes from Denver to Salt Lake City, with the weather heatmap](docs/screenshot.png)
 
-**Live app:** _add link_ · **Walkthrough:** _add link_
+**Live app:** https://weather-truck-routing-dun.vercel.app · **Walkthrough:** _add link_
 
 ## What it does
 
@@ -83,7 +83,7 @@ The brief leaves these open:
 
 - Some places have fewer than three practical routes. The app then shows what it found and says so.
 - Open-Meteo's free service is for non-commercial use and limits requests per IP address. Results are cached for 30 minutes.
-- The heatmap blends about 200 forecast points, so it is coarser on long trips. Risk levels use the forecast at each checkpoint, not the heatmap.
+- The heatmap blends up to 120 forecast points, so it is coarser on long trips. Risk levels use the forecast at each checkpoint, not the heatmap.
 
 ## Deploy to Vercel
 
