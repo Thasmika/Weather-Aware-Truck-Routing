@@ -182,7 +182,7 @@
   }
 }
 
-/* The hero map's truck. */
+/* The trucks on the maps. */
 .truck-shadow {
   filter: drop-shadow(0 2px 3px rgb(16 39 45 / 0.45));
 }

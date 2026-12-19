@@ -35,16 +35,3 @@ export function heroFrame(ms: number, routeMiles: number[], still: boolean): Her
     hour: ((ms / 1000) * HOURS_PER_S) % FORECAST_HOURS,
   }
 }
-
-/** Screen pixels the road must run the other way before the truck turns round. */
-const TURN_ROUND_PX = 20
-
-/**
- * Whether the truck, drawn facing right, should face left. `dx` is how far the road ahead runs
- * across the screen. Small wiggles keep the current facing, so the truck does not flicker.
- */
-export function truckFacesLeft(dx: number, facingLeft: boolean): boolean {
-  if (dx <= -TURN_ROUND_PX) return true
-  if (dx >= TURN_ROUND_PX) return false
-  return facingLeft
-}

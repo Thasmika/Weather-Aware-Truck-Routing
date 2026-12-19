@@ -13,9 +13,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { Plan } from '../../api/types'
 import examplePlan from '../../assets/example-plan.json'
 import { positionAt } from '../../lib/line'
+import { createTruck } from '../../lib/truck'
 import { HeatmapCanvas } from '../heatmap/HeatmapCanvas'
 import { addRouteLayers, collection, drawnRouteFeatures } from '../map/routeLayers'
-import { heroFrame, truckFacesLeft } from './timeline'
+import { heroFrame } from './timeline'
 
 setWorkerUrl(workerUrl)
 
@@ -25,16 +26,6 @@ const HEAT = 'heatmap'
 const NARROW_PX = 640
 const HEAT_FRAME_MS = 80
 const LOOK_AHEAD_MILES = 40
-/** A small lorry facing right: white trailer with the safe route's green stripe, dark cab. */
-const TRUCK_SVG = `<svg class="truck-shadow" width="52" height="30" viewBox="0 0 38 22" aria-hidden="true">
-  <rect x="1.5" y="2.5" width="22" height="12" rx="2" fill="#fff" stroke="#10272d" stroke-width="1.5"/>
-  <rect x="2.5" y="10" width="20" height="1.8" fill="#2c8c63"/>
-  <path d="M24.5 5.5h6.2l4.3 4.4v4.6H24.5z" fill="#063f4c" stroke="#fff" stroke-width="1"/>
-  <path d="M26.5 7.2h3.4l2.6 2.7h-6z" fill="#bfe0e6"/>
-  <circle cx="7" cy="16.5" r="2.7" fill="#10272d" stroke="#fff" stroke-width="1"/>
-  <circle cx="18" cy="16.5" r="2.7" fill="#10272d" stroke="#fff" stroke-width="1"/>
-  <circle cx="30" cy="16.5" r="2.7" fill="#10272d" stroke="#fff" stroke-width="1"/>
-</svg>`
 /** Show the map even if some terrain tiles are slow to arrive. */
 const READY_AFTER_MS = 4000
 
@@ -147,12 +138,8 @@ export default function HeroMap({ onReady }: { onReady: () => void }) {
       map.jumpTo({ ...camera, zoom: (camera?.zoom ?? 5) + 0.25, pitch, bearing: -20 })
       map.setSky({ 'sky-color': '#bfe0e6', 'horizon-color': '#eef4f5', 'sky-horizon-blend': 0.6 })
 
-      const turn = document.createElement('div') // Turned each frame; MapLibre moves the outer one.
-      turn.innerHTML = TRUCK_SVG
-      const outer = document.createElement('div')
-      outer.className = 'pointer-events-none'
-      outer.append(turn)
-      truck = new Marker({ element: outer, anchor: 'center' })
+      const lorry = createTruck(52)
+      truck = new Marker({ element: lorry.element, anchor: 'center' })
         .setLngLat(routes[0].line.coordinates[0])
         .addTo(map)
 
@@ -162,7 +149,6 @@ export default function HeroMap({ onReady }: { onReady: () => void }) {
       let last = 0
       let lastHeat = -Infinity
       let drawing = true
-      let facingLeft = false
 
       const step = (now: number) => {
         elapsed += last ? now - last : 0
@@ -182,8 +168,7 @@ export default function HeroMap({ onReady }: { onReady: () => void }) {
           routes[0].line.miles,
           f.truckMile + LOOK_AHEAD_MILES,
         )
-        facingLeft = truckFacesLeft(map.project(ahead).x - map.project(here).x, facingLeft)
-        turn.style.transform = facingLeft ? 'scaleX(-1)' : ''
+        lorry.face(map.project(ahead).x - map.project(here).x)
         map.setBearing(f.bearing)
         if (elapsed - lastHeat >= HEAT_FRAME_MS) {
           lastHeat = elapsed

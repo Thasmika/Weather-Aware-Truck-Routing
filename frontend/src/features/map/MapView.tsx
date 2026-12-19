@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Plan, RouteOption } from '../../api/types'
 import { routeLetter } from '../../lib/levels'
 import { positionAt } from '../../lib/line'
+import { createTruck } from '../../lib/truck'
 import type { HeatLayer } from '../heatmap/field'
 import { HeatmapCanvas } from '../heatmap/HeatmapCanvas'
 import { checkpointPopup } from './checkpointPopup'
@@ -31,7 +32,11 @@ setWorkerUrl(workerUrl)
 const STYLE = 'https://tiles.openfreemap.org/styles/positron'
 const US_BOUNDS: [number, number, number, number] = [-125, 24.5, -66.5, 49.5]
 const HEAT = 'heatmap'
-const GLIDE_MS = 260
+/** As long as one step of the play button (PLAY_STEP_MS), so the trucks never stop and start. */
+const GLIDE_MS = 420
+const TRUCK_PX = 42
+/** The truck faces where the road leads over the next two hours, so bends do not turn it. */
+const LOOK_AHEAD_SECONDS = 2 * 3600
 const DRAW_IN_MS = 800
 const CHECKPOINT_FADE_MS = 350
 const easeOut = (t: number) => 1 - (1 - t) ** 3
@@ -52,7 +57,7 @@ export default function MapView(props: Props) {
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [failed, setFailed] = useState(false)
   const heat = useRef<HeatmapCanvas | null>(null)
-  const trucks = useRef<{ marker: Marker; route: RouteOption }[]>([])
+  const trucks = useRef<{ marker: Marker; route: RouteOption; face: (dx: number) => void }[]>([])
   const shownHour = useRef(0)
   const handlers = useRef({ onSelect, onCheckpoint })
   useEffect(() => {
@@ -155,13 +160,10 @@ export default function MapView(props: Props) {
     )
 
     trucks.current = plan.routes.map((route) => {
-      const element = document.createElement('div')
-      element.className =
-        'pointer-events-none rounded-sm border-2 border-white bg-ink px-1.5 text-xs leading-4 font-bold text-white shadow-md'
-      element.textContent = `Truck ${routeLetter(route.rank)}`
-      const marker = new Marker({ element, anchor: 'bottom', offset: [0, -8] })
+      const { element, face } = createTruck(TRUCK_PX, `Truck ${routeLetter(route.rank)}`)
+      const marker = new Marker({ element, anchor: 'center' })
       marker.setLngLat(route.line.coordinates[0]).addTo(map)
-      return { marker, route }
+      return { marker, route, face }
     })
 
     const bounds = new LngLatBounds()
@@ -247,8 +249,12 @@ export default function MapView(props: Props) {
       source?.play()
       source?.pause() // Uploads the new picture once, then stops copying every frame.
       map.triggerRepaint()
-      for (const { marker, route } of trucks.current) {
-        marker.setLngLat(positionAt(route.line, route.line.seconds, current * 3600))
+      for (const { marker, route, face } of trucks.current) {
+        const { line } = route
+        const here = positionAt(line, line.seconds, current * 3600)
+        const ahead = positionAt(line, line.seconds, current * 3600 + LOOK_AHEAD_SECONDS)
+        marker.setLngLat(here)
+        face(map.project(ahead).x - map.project(here).x)
       }
       if (progress < 1) frame = requestAnimationFrame(step)
     }

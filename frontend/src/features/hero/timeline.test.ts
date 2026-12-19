@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest'
 import type { Checkpoint, RouteOption } from '../../api/types'
 import { drawnRouteFeatures } from '../map/routeLayers'
-import { heroFrame, truckFacesLeft } from './timeline'
+import { truckFacesLeft } from '../../lib/truck'
+import { heroFrame } from './timeline'
 
 it('draws routes one after another', () => {
   expect(heroFrame(0, [100, 200], false).drawnMiles).toEqual([0, 0])

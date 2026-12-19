@@ -58,8 +58,14 @@ test('plan a trip, read the result and move through the forecast', async ({ page
   const slider = page.getByRole('slider')
   await slider.press('ArrowRight')
   await expect(page.getByText('1 h after departure')).toBeVisible()
+  // One small truck per route, and the slider moves them.
+  const trucks = page.locator('.maplibregl-marker').filter({ hasText: /Truck [ABC]/ })
+  await expect(trucks).toHaveCount(3)
+  await expect(trucks.first().locator('svg')).toBeVisible()
+  const before = await trucks.first().boundingBox()
   await slider.press('End')
   await expect(page.getByText('48 h after departure')).toBeVisible()
+  await expect.poll(async () => (await trucks.first().boundingBox())?.x).not.toBe(before?.x)
   for (const layer of ['Wind', 'Rain', 'Snow', 'Risk']) {
     await page.getByRole('radio', { name: layer, exact: true }).check({ force: true })
   }
