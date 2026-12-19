@@ -1,0 +1,7 @@
+# Kept out of pyproject.toml: Vercel would read that file instead of requirements.txt and
+# skip installing Django.
+line-length = 100
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

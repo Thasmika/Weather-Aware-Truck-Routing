@@ -24,7 +24,7 @@ logger = logging.getLogger("trips")
 EMPTY_TRUCK_LB = 35_000
 LEGAL_GROSS_LB = 80_000
 CORRIDOR_MILES = 25
-# Weather limits count every place, so this keeps trips well inside them.
+# The weather service limit counts every place, so fewer points means fewer refusals.
 HEATMAP_POINTS = 120
 HEATMAP_HOURS = 48
 # About 80 meters: invisible at the zoom levels used for planning.
