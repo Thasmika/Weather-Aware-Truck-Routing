@@ -4,7 +4,7 @@ A React + Django app that compares three truck routes using the forecast for the
 
 ![Three routes from Denver to Salt Lake City, with the weather heatmap](docs/screenshot.png)
 
-**Live app:** https://weather-truck-routing-dun.vercel.app · **Walkthrough:** _add link_
+**Live app:** https://weather-truck-routing-dun.vercel.app · **Walkthrough:** https://www.loom.com/share/0fc637c597844d69b925e2fec06718f1
 
 ## What it does
 
