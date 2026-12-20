@@ -82,7 +82,7 @@ The brief leaves these open:
 ## Limits
 
 - Some places have fewer than three practical routes. The app then shows what it found and says so.
-- Open-Meteo's free service is for non-commercial use and limits requests per IP address. Results are cached for 30 minutes.
+- **Weather uses Open-Meteo's free plan**, which is for non-commercial use and has a per-minute request limit. Planning two long trips within a minute can reach it; the app then asks you to wait a minute and try again. Results are cached for 30 minutes to reduce requests.
 - The heatmap blends up to 120 forecast points, so it is coarser on long trips. Risk levels use the forecast at each checkpoint, not the heatmap.
 
 ## Deploy to Vercel
